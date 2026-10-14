@@ -23,7 +23,7 @@ The firmware integration is in `Ritikreal/Desk-buddy-`, branch `RITIK`, file `ar
 ## Local API
 
 - `GET /api/status`
-- `POST /api/command` with actions `page`, `focus_start`, `focus_stop`, `focus_reset`, `focus_duration`, and `personality`
+- `POST /api/command` supports page, mode, standby style, setup enter/exit, Focus controls, personality, quiet mode, short messages, and Study/Chill/Gaming/Night routines.
 - Auth uses a random device-local key in the `X-Node-Key` header.
 - The local control page uses same-origin requests to avoid CORS and HTTPS-to-HTTP fetch restrictions.
 
