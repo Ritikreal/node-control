@@ -23,9 +23,17 @@ The firmware integration is in `Ritikreal/Desk-buddy-`, branch `RITIK`, file `ar
 ## Local API
 
 - `GET /api/status`
-- `POST /api/command` supports page, mode, standby style, setup enter/exit, Focus controls, personality, quiet mode, short messages, and Study/Chill/Gaming/Night routines.
+- `POST /api/command` supports page, mode, standby style, setup enter/exit, Focus controls, personality, quiet mode, animation intensity, short messages, and Study/Chill/Gaming/Night routines.
+- Personality presets include Chill, Playful, Focused, Hype, Cozy, Curious, Sleepy, Minimal, Gremlin, Butler, Gamer, Tsundere, and Silent. The preset and ambient-dialogue interval persist in device Preferences.
+- Quiet Mode suppresses ambient banter but still permits explicit messages. Animation intensity levels are Subtle, Balanced, and Lively.
+- The message action accepts 1–72 characters. Routines: Study opens Focus and starts it if idle; Chill returns to Clock; Gaming opens Discord; Night selects Standby / Deep Space.
+- Live status also reports personality, quiet mode, animation intensity, uptime, free heap, chip model, and Wi-Fi RSSI.
 - Auth uses a random device-local key in the `X-Node-Key` header.
 - The local control page uses same-origin requests to avoid CORS and HTTPS-to-HTTP fetch restrictions.
+
+## Roadmap
+
+The staged firmware and website plan is tracked in [NODE_2.0_ROADMAP.md](https://github.com/Ritikreal/Desk-buddy-/blob/RITIK/NODE_2.0_ROADMAP.md). Current commits have not been compiled/flashed or verified on the physical board yet.
 
 ## Scope and caveats
 
