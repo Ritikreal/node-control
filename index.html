@@ -44,9 +44,16 @@ function live(){return $('#liveToggle').classList.contains('on')}
 function setConnection(ok){connected=ok;$('#statusText').textContent=ok?'Node connected':'Not connected';$('#statusDot').classList.toggle('online',ok);$('#connectionDot').classList.toggle('online',ok);$('#connectionMetric').textContent=ok?'Live':'Offline';$('#modeTag').textContent=ok?'Live API':(live()?'Live preferred':'Preview');}
 async function api(path,payload){
  const a=address();if(!a)throw new Error('Enter Node’s local IP first');if(!key())throw new Error('Enter the Node control key from Serial Monitor');
- const opts={method:payload?'POST':'GET',headers:{'X-Node-Key':key()},signal:AbortSignal.timeout(4500)};
+ const opts={method:payload?'POST':'GET',headers:{'X-Node-Key':key()},signal:AbortSignal.timeout(12000)};
  if(payload){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(payload)}
- const res=await fetch(a+path,opts);if(!res.ok)throw new Error(res.status===401?'Wrong control key':('Node returned HTTP '+res.status));
+ let res;
+ try{res=await fetch(a+path,opts)}
+ catch(e){
+  if(e.name==='TimeoutError'||e.name==='AbortError')throw new Error('Node did not answer within 12 seconds. Confirm the IP is current and this device is on the same Wi-Fi. Hosted HTTPS pages may be blocked from calling a local HTTP device; use “Open direct local control” below.');
+  if(e instanceof TypeError)throw new Error('The browser blocked or could not reach Node. Hosted HTTPS-to-local-HTTP requests can be blocked by browser security. Use “Open direct local control” below, or open http://NODE-IP/control directly on the same Wi-Fi.');
+  throw e;
+ }
+ if(!res.ok)throw new Error(res.status===401?'Wrong control key':('Node returned HTTP '+res.status));
  return await res.json()
 }
 async function command(action,extra={}){
