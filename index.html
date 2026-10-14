@@ -23,9 +23,9 @@
 <section class="card"><div class="card-head"><div><div class="card-title">Quick actions</div><div class="card-note">One tap, no digging through menus</div></div></div><div class="quick-grid"><button class="action primary" id="focusStart"><span class="action-icon">◴</span>Start Focus</button><button class="action" id="focusStop"><span class="action-icon">Ⅱ</span>Stop Focus</button><button class="action" data-tab-action="Clock"><span class="action-icon">◷</span>Back to clock</button><button class="action" data-tab-action="Sleep"><span class="action-icon">☾</span>Let Node sleep</button></div><div class="notice"><span>ⓘ</span><div><b>Preview mode is active.</b> Controls update this dashboard locally. Live hardware commands will be enabled after we add and verify the matching firmware API.</div></div></section>
 </main>
 <aside class="stack">
-<section class="card"><div class="card-head"><div><div class="card-title">Connection</div><div class="card-note">Reach Node on your local network</div></div><span class="dot" id="connectionDot"></span></div><div class="field"><label for="nodeAddress">Node local address</label><div class="field-row"><input id="nodeAddress" placeholder="http://192.168.1.50" inputmode="url" autocomplete="url"><button class="action" id="testConnection">Test</button></div></div><div class="hint">Find Node's IP in its serial logs or your router's connected-device list. The address is saved only in this browser.</div><div class="divider"></div><div class="toggle-row"><div><div class="toggle-label">Prefer live device</div><div class="toggle-desc">Try hardware when the API is ready</div></div><button class="switch" id="liveToggle" aria-label="Prefer live device" aria-pressed="false"></button></div><div class="notice"><span>🔒</span><div>Vercel serves this page over HTTPS. iPhone Safari may block requests from it to Node's local HTTP address. We'll choose a secure connection method after testing.</div></div></section>
+<section class="card"><div class="card-head"><div><div class="card-title">Connection</div><div class="card-note">Reach Node on your local network</div></div><span class="dot" id="connectionDot"></span></div><div class="field"><label for="nodeAddress">Node local address</label><div class="field-row"><input id="nodeAddress" placeholder="http://192.168.1.50" inputmode="url" autocomplete="url"><button class="action" id="testConnection">Test</button></div></div><div class="field"><label for="nodeKey">Node control key</label><input id="nodeKey" type="password" placeholder="NODE-… (from Serial Monitor)" autocomplete="off" spellcheck="false"></div><div class="hint">Find Node's IP in Serial Monitor or your router. After flashing the API firmware, copy the <b>[API] Local control key</b> from Serial Monitor. Address and key are saved only in this browser.</div><div class="divider"></div><div class="toggle-row"><div><div class="toggle-label">Prefer live device</div><div class="toggle-desc">Try hardware when the API is ready</div></div><button class="switch" id="liveToggle" aria-label="Prefer live device" aria-pressed="false"></button></div><div class="notice"><span>🔒</span><div>Live control uses a random key stored on Node, not in this website's source. Your browser may still block HTTPS-to-local-HTTP requests; if that happens, we'll use Node's local setup page for pairing and test the browser-specific route.</div></div></section>
 <section class="card"><div class="card-head"><div><div class="card-title">Focus mode</div><div class="card-note">Make a little space to think</div></div><span class="demo-tag" id="focusStatus">READY</span></div><div style="display:flex;align-items:baseline;gap:7px;margin:4px 0 14px"><span id="focusTime" style="font-size:39px;font-weight:760;letter-spacing:-1.5px">25:00</span><span class="card-note">minutes</span></div><div class="progress"><div class="progress-fill" id="focusProgress" style="width:0%"></div></div><div class="field"><label for="focusDuration">Session length · <span id="durationLabel">25 min</span></label><input class="range" id="focusDuration" type="range" min="5" max="90" step="5" value="25"></div><div class="quick-grid" style="margin-top:15px"><button class="action primary" id="focusToggle">Start session</button><button class="action" id="focusReset">Reset timer</button></div></section>
-<section class="card"><div class="card-head"><div><div class="card-title">Personality</div><div class="card-note">Pick Node's energy today</div></div></div><div class="moods" id="moods"><button class="mood selected" data-mood="Chill">☁️<br>Chill</button><button class="mood" data-mood="Playful">✳️<br>Playful</button><button class="mood" data-mood="Focused">◈<br>Focused</button></div><div class="field"><label for="nickname">What should Node call you?</label><input id="nickname" maxlength="24" placeholder="Your nickname"></div><div class="hint">Personality and nickname are dashboard preferences for now. We'll map supported options to firmware later.</div></section>
+<section class="card"><div class="card-head"><div><div class="card-title">Personality</div><div class="card-note">Pick Node's energy today</div></div></div><div class="moods" id="moods"><button class="mood selected" data-mood="Chill">☁️<br>Chill</button><button class="mood" data-mood="Playful">✳️<br>Playful</button><button class="mood" data-mood="Focused">◈<br>Focused</button></div><div class="field"><label for="nickname">What should Node call you?</label><input id="nickname" maxlength="24" placeholder="Your nickname"></div><div class="hint">Personality sends a short mode cue to Node when live control is enabled. Your nickname stays in this browser.</div></section>
 <section class="card"><div class="card-head"><div><div class="card-title">Music preview</div><div class="card-note">UI preview · not a Spotify connection</div></div><span style="color:var(--lime);font-size:12px">♫</span></div><div class="music-line"><div class="album">♫</div><div><div class="track-title">Ready when you are</div><div class="track-sub">Node Control · Preview track</div></div></div><div class="progress"><div class="progress-fill" id="musicProgress"></div></div><div class="time-row"><span>1:12</span><span>3:24</span></div><div class="player-actions"><button class="circle-btn" id="musicPrev" aria-label="Previous track">◂</button><button class="circle-btn play" id="musicPlay" aria-label="Play preview">▶</button><button class="circle-btn" id="musicNext" aria-label="Next track">▸</button></div></section>
 </aside></div>
 <footer class="footer">NODE CONTROL · PRIVATE BY DESIGN · PREVIEW BUILD</footer>
@@ -33,6 +33,94 @@
 <nav class="bottom-nav"><button class="nav-item active" data-page="home"><span>⌂</span><span>Home</span></button><button class="nav-item" data-page="focus"><span>◴</span><span>Focus</span></button><button class="nav-item" data-page="personality"><span>✳</span><span>Personality</span></button><button class="nav-item" data-page="connection"><span>⌁</span><span>Connect</span></button></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-(()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let activeTab='Clock',mood='Chill',focusDuration=25,focusRemaining=1500,focusRunning=false,focusStarted=0,musicPlaying=false,toastTimer;const labels={Clock:'A little time, a little calm. Node is in its home state.',Music:'Your music page. Live playback will appear when connected.',Discord:'Your Discord activity page. Live status needs the device connection.',GitHub:'A tiny window into your coding activity.',Focus:'Time to focus. One thing at a time.',Weather:'Weather information from your Node device.',System:'Device status and system information.',Sleep:'Shhh. Node is taking a little rest.'};function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}function setTab(tab){activeTab=tab;$('#currentTabText').textContent=tab;$('#stateCopy').textContent=labels[tab]||'Node is ready.';$('#oledCaption').textContent=tab==='Sleep'?'Z Z Z':tab==='Clock'?'NODE IS HERE':('NODE · '+tab).toUpperCase();$$('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));toast('Preview: switched to '+tab)}$$('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));$$('[data-tab-action]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tabAction)));function updateFocus(){const m=Math.floor(focusRemaining/60),s=focusRemaining%60;$('#focusTime').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('#focusStatus').textContent=focusRunning?'IN SESSION':'READY';$('#focusToggle').textContent=focusRunning?'Pause session':'Start session';$('#focusStart').textContent=focusRunning?'Focus running':'Start Focus';$('#focusProgress').style.width=(100*(1-focusRemaining/(focusDuration*60)))+'%';$('#focusMetric').textContent=focusDuration+' min'}function startFocus(){if(focusRemaining<=0)focusRemaining=focusDuration*60;focusRunning=true;focusStarted=Date.now();updateFocus();toast('Preview: Focus started')}function stopFocus(){focusRunning=false;updateFocus();toast('Preview: Focus paused')}$('#focusStart').onclick=startFocus;$('#focusStop').onclick=stopFocus;$('#focusToggle').onclick=()=>focusRunning?stopFocus():startFocus();$('#focusReset').onclick=()=>{focusRunning=false;focusRemaining=focusDuration*60;updateFocus();toast('Focus timer reset')};$('#focusDuration').addEventListener('input',e=>{focusDuration=+e.target.value;$('#durationLabel').textContent=focusDuration+' min';if(!focusRunning)focusRemaining=focusDuration*60;updateFocus()});setInterval(()=>{if(focusRunning){focusRemaining=Math.max(0,focusRemaining-1);if(focusRemaining===0){focusRunning=false;toast('Focus session complete ✳')}updateFocus()}const d=new Date();$('#oledTime').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false});$('#oledDate').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase();},1000);$$('[data-mood]').forEach(b=>b.onclick=()=>{mood=b.dataset.mood;$$('[data-mood]').forEach(x=>x.classList.toggle('selected',x===b));toast('Preview personality: '+mood)});$('#nickname').addEventListener('change',()=>{localStorage.setItem('nodeNickname',$('#nickname').value);toast('Nickname saved in this browser')});$('#nickname').value=localStorage.getItem('nodeNickname')||'';$('#nodeAddress').value=localStorage.getItem('nodeAddress')||'';$('#nodeAddress').addEventListener('change',()=>localStorage.setItem('nodeAddress',$('#nodeAddress').value.trim().replace(/\/$/,'')));$('#liveToggle').onclick=()=>{const b=$('#liveToggle'),on=b.classList.toggle('on');b.setAttribute('aria-pressed',String(on));$('#modeTag').textContent=on?'Live preferred':'Simulation';toast(on?'Live connection preferred; API still needs setup':'Demo mode enabled')};$('#testConnection').onclick=async()=>{const address=$('#nodeAddress').value.trim().replace(/\/$/,'');if(!address){toast('Enter Node’s local IP first');return}localStorage.setItem('nodeAddress',address);toast('Checking Node…');try{const res=await fetch(address+'/api/status',{method:'GET',signal:AbortSignal.timeout(3500)});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();$('#statusText').textContent='Connected';$('#statusDot').classList.add('online');$('#connectionDot').classList.add('online');$('#connectionMetric').textContent='Live';$('#modeTag').textContent='Connected';toast('Connected to Node status API')}catch(e){$('#statusText').textContent='Demo mode';$('#statusDot').classList.remove('online');$('#connectionDot').classList.remove('online');$('#connectionMetric').textContent='Demo';toast('Could not connect. API/CORS or HTTPS restrictions may apply.')}};$('#musicPlay').onclick=()=>{musicPlaying=!musicPlaying;$('#musicPlay').textContent=musicPlaying?'Ⅱ':'▶';$('#musicProgress').style.width=musicPlaying?'42%':'36%';toast('Preview only — Spotify is not connected')};$('#musicPrev').onclick=()=>toast('Preview only — no music source connected');$('#musicNext').onclick=()=>toast('Preview only — no music source connected');$$('.nav-item').forEach(b=>b.onclick=()=>{ $$('.nav-item').forEach(x=>x.classList.toggle('active',x===b));const page=b.dataset.page;const target=page==='focus'?'#focusTime':page==='personality'?'#moods':page==='connection'?'#nodeAddress':'#currentTabText';$(target).scrollIntoView({behavior:'smooth',block:'center'});if(page==='connection')$('#nodeAddress').focus({preventScroll:true})});updateFocus();})();
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let activeTab='Clock',mood='Chill',focusDuration=25,focusRemaining=1500,focusRunning=false,musicPlaying=false,toastTimer,connected=false,lastStatus=null;
+const labels={Clock:'A little time, a little calm. Node is in its home state.',Music:'Node is showing its music page. Spotify playback is handled by Node itself.',Discord:'Your Discord activity page. Live status comes from Node.',GitHub:'A tiny window into your coding activity.',Focus:'Time to focus. One thing at a time.',Weather:'Weather information from your Node device.',System:'Device status and system information.',Sleep:'Shhh. Node is taking a little rest.'};
+function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
+function address(){return $('#nodeAddress').value.trim().replace(/\/+$/,'')}
+function key(){return $('#nodeKey').value.trim()}
+function live(){return $('#liveToggle').classList.contains('on')}
+function setConnection(ok){connected=ok;$('#statusText').textContent=ok?'Node connected':'Not connected';$('#statusDot').classList.toggle('online',ok);$('#connectionDot').classList.toggle('online',ok);$('#connectionMetric').textContent=ok?'Live':'Offline';$('#modeTag').textContent=ok?'Live API':(live()?'Live preferred':'Preview');}
+async function api(path,payload){
+ const a=address();if(!a)throw new Error('Enter Node’s local IP first');if(!key())throw new Error('Enter the Node control key from Serial Monitor');
+ const opts={method:payload?'POST':'GET',headers:{'X-Node-Key':key()},signal:AbortSignal.timeout(4500)};
+ if(payload){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(payload)}
+ const res=await fetch(a+path,opts);if(!res.ok)throw new Error(res.status===401?'Wrong control key':('Node returned HTTP '+res.status));
+ return await res.json()
+}
+async function command(action,extra={}){
+ if(!live()||!connected)return false;
+ try{await api('/api/command',{action,...extra});return true}
+ catch(e){setConnection(false);toast('Live command failed: '+e.message);return false}
+}
+function setTab(tab,send=true){
+ activeTab=tab;$('#currentTabText').textContent=tab;$('#stateCopy').textContent=labels[tab]||'Node is ready.';
+ $('#oledCaption').textContent=tab==='Sleep'?'Z Z Z':tab==='Clock'?'NODE IS HERE':('NODE · '+tab).toUpperCase();
+ $$('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(send&&live()&&connected)command('page',{page:tab}).then(ok=>{if(ok)toast('Node switched to '+tab)});
+ else toast('Preview: switched to '+tab);
+}
+$$('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$$('[data-tab-action]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tabAction)));
+function updateFocus(){
+ const m=Math.floor(focusRemaining/60),s=focusRemaining%60;
+ $('#focusTime').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+ $('#focusStatus').textContent=focusRunning?'IN SESSION':(lastStatus&&lastStatus.focusCompleted?'BREAK READY':'READY');
+ $('#focusToggle').textContent=focusRunning?'Pause session':'Start session';
+ $('#focusStart').textContent=focusRunning?'Focus running':'Start Focus';
+ $('#focusProgress').style.width=(100*(1-focusRemaining/Math.max(1,focusDuration*60)))+'%';
+ $('#focusMetric').textContent=focusDuration+' min';
+}
+async function startFocus(){
+ if(focusRemaining<=0)focusRemaining=focusDuration*60;focusRunning=true;updateFocus();
+ if(live()&&connected){const ok=await command('focus_start');if(ok)toast('Node Focus started')}else toast('Preview: Focus started')
+}
+async function stopFocus(){
+ focusRunning=false;updateFocus();
+ if(live()&&connected){const ok=await command('focus_stop');if(ok)toast('Node Focus paused')}else toast('Preview: Focus paused')
+}
+$('#focusStart').onclick=startFocus;$('#focusStop').onclick=stopFocus;$('#focusToggle').onclick=()=>focusRunning?stopFocus():startFocus();
+$('#focusReset').onclick=async()=>{focusRunning=false;focusRemaining=focusDuration*60;updateFocus();if(live()&&connected){const ok=await command('focus_reset');if(ok)toast('Node Focus reset')}else toast('Focus timer reset in preview')};
+$('#focusDuration').addEventListener('input',e=>{focusDuration=+e.target.value;$('#durationLabel').textContent=focusDuration+' min';if(!focusRunning)focusRemaining=focusDuration*60;updateFocus()});
+$('#focusDuration').addEventListener('change',()=>{if(live()&&connected)command('focus_duration',{minutes:focusDuration}).then(ok=>{if(ok)toast('Node Focus length set to '+focusDuration+' min')})});
+function applyStatus(d){
+ lastStatus=d;setConnection(true);
+ if(d.page&&labels[d.page]){activeTab=d.page;$('#currentTabText').textContent=d.page;$('#stateCopy').textContent=labels[d.page];$('#oledCaption').textContent=d.page==='Clock'?'NODE IS HERE':'NODE · '+d.page.toUpperCase();$$('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===d.page))}
+ if(Number.isFinite(+d.focusMinutes)){focusDuration=+d.focusMinutes;$('#focusDuration').value=focusDuration;$('#durationLabel').textContent=focusDuration+' min'}
+ if(Number.isFinite(+d.focusRemaining))focusRemaining=+d.focusRemaining;
+ focusRunning=!!d.focusRunning;updateFocus();
+ if(d.spotifyAvailable&&d.track){$('.track-title').textContent=d.track;$('.track-sub').textContent=d.artist||'Spotify on Node';$('#musicPlay').textContent=d.spotifyPlaying?'Ⅱ':'▶'}
+ if(d.weatherAvailable)$('#stateCopy').textContent=d.page==='Weather'?('Weather · '+d.temperatureC+'°C · humidity '+d.humidity+'%'):$('#stateCopy').textContent;
+}
+async function testConnection(){
+ if(!address()){toast('Enter Node’s local IP first');return}
+ localStorage.setItem('nodeAddress',address());localStorage.setItem('nodeKey',key());
+ toast('Checking Node…');
+ try{const d=await api('/api/status');applyStatus(d);toast('Connected to Node. Live status received.')}
+ catch(e){setConnection(false);toast('Connection failed: '+e.message+'. Check IP/key and browser local-network permission.')}
+}
+$('#testConnection').onclick=testConnection;
+$('#liveToggle').onclick=()=>{
+ const b=$('#liveToggle'),on=b.classList.toggle('on');b.setAttribute('aria-pressed',String(on));$('#modeTag').textContent=on?'Live preferred':'Preview';
+ toast(on?(connected?'Live commands enabled':'Enter IP/key and test the connection first'):'Preview mode enabled')
+};
+$('#nodeAddress').value=localStorage.getItem('nodeAddress')||'';
+$('#nodeKey').value=localStorage.getItem('nodeKey')||'';
+$('#nodeAddress').addEventListener('change',()=>localStorage.setItem('nodeAddress',address()));
+$('#nodeKey').addEventListener('change',()=>localStorage.setItem('nodeKey',key()));
+$$('[data-mood]').forEach(b=>b.onclick=async()=>{mood=b.dataset.mood;$$('[data-mood]').forEach(x=>x.classList.toggle('selected',x===b));if(live()&&connected){const ok=await command('personality',{mood});if(ok)toast('Node personality cue sent: '+mood)}else toast('Preview personality: '+mood)});
+$('#nickname').addEventListener('change',()=>{localStorage.setItem('nodeNickname',$('#nickname').value);toast('Nickname saved in this browser')});
+$('#nickname').value=localStorage.getItem('nodeNickname')||'';
+setInterval(async()=>{
+ const d=new Date();$('#oledTime').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});$('#oledDate').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase();
+ if(connected&&live()){try{applyStatus(await api('/api/status'))}catch(e){setConnection(false);}}
+},4000);
+$('#musicPlay').onclick=()=>{musicPlaying=!musicPlaying;$('#musicPlay').textContent=musicPlaying?'Ⅱ':'▶';$('#musicProgress').style.width=musicPlaying?'42%':'36%';toast('Preview only — Spotify playback is controlled by Node')};
+$('#musicPrev').onclick=()=>toast('Track controls are not exposed by Node’s firmware API yet');
+$('#musicNext').onclick=()=>toast('Track controls are not exposed by Node’s firmware API yet');
+$$('.nav-item').forEach(b=>b.onclick=()=>{$$('.nav-item').forEach(x=>x.classList.toggle('active',x===b));const page=b.dataset.page;const target=page==='focus'?'#focusTime':page==='personality'?'#moods':page==='connection'?'#nodeAddress':'#currentTabText';$(target).scrollIntoView({behavior:'smooth',block:'center'});if(page==='connection')$('#nodeAddress').focus({preventScroll:true})});
+updateFocus();
+})();
 </script>
 </body></html>
