@@ -107,7 +107,7 @@ async function testConnection(){
  localStorage.setItem('nodeAddress',address());localStorage.setItem('nodeKey',key());
  // Firefox blocks fetch() from this HTTPS site to Node's HTTP LAN address.
  // Node serves the same-origin controller itself, which is reliable on the same Wi-Fi.
- if(location.protocol==='https:'&&address().startsWith('http://')&&/Firefox\\//.test(navigator.userAgent)){
+ if(location.protocol==='https:'&&address().startsWith('http://')&&/Firefox\//.test(navigator.userAgent)){
   toast('Opening Node’s local controller — Firefox blocks this hosted connection.');
   window.location.href=address()+'/control';
   return;
