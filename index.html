@@ -38,7 +38,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let activeTab='Clock',mood='Chill',focusDuration=25,focusRemaining=1500,focusRunning=false,musicPlaying=false,toastTimer,connected=false,lastStatus=null;
 const labels={Clock:'A little time, a little calm. Node is in its home state.',Music:'Node is showing its music page. Spotify playback is handled by Node itself.',Discord:'Your Discord activity page. Live status comes from Node.',GitHub:'A tiny window into your coding activity.',Focus:'Time to focus. One thing at a time.',Weather:'Weather information from your Node device.',System:'Device status and system information.',Sleep:'Shhh. Node is taking a little rest.'};
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
-function address(){return $('#nodeAddress').value.trim().replace(/\/+$/,'')}
+function address(){let a=$('#nodeAddress').value.trim().replace(/\/+$/,'');if(a&&!/^https?:\/\//i.test(a))a='http://'+a;return a}
 function key(){return $('#nodeKey').value.trim()}
 function live(){return $('#liveToggle').classList.contains('on')}
 function setConnection(ok){connected=ok;$('#statusText').textContent=ok?'Node connected':'Not connected';$('#statusDot').classList.toggle('online',ok);$('#connectionDot').classList.toggle('online',ok);$('#connectionMetric').textContent=ok?'Live':'Offline';$('#modeTag').textContent=ok?'Live API':(live()?'Live preferred':'Preview');}
