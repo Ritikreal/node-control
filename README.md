@@ -9,27 +9,26 @@ A mobile-first, AMOLED-style dashboard for the Node ESP32 desk companion.
 3. Leave the build command empty and use the repository root as the output directory.
 4. Deploy. Commits to `main` should trigger a redeploy when Git integration is enabled.
 
-## Enable local live control
+## Flash and connect Node
 
-The dashboard supports the authenticated local API added to `Ritikreal/Desk-buddy-` on branch `RITIK`.
+The firmware integration is in `Ritikreal/Desk-buddy-`, branch `RITIK`, file `arduino/NanShatta/NanShatta.ino`.
 
-1. Update/flash the Node firmware from `arduino/NanShatta/NanShatta.ino`. This firmware change has **not** been compiled or tested on the physical board yet.
-2. Open Serial Monitor at the baud rate used by your firmware and reboot Node. Copy the line beginning `[API] Local control key:`. The random key is stored in Node's Preferences and is not committed to this repository.
-3. Make sure the iPhone/laptop and Node are on the same Wi-Fi network. Find Node's **station IP** in the serial logs or router's device list.
-4. Open [Node Control](https://node-control.vercel.app/), enter the local IP and the control key, tap **Test**, then enable **Prefer live device**.
-5. Tab selection, Focus start/pause/reset/duration, and personality cues are sent to Node. Spotify playback controls are not exposed by this API; Spotify itself continues to be controlled by Node's existing integration.
+1. Fetch/pull the latest `RITIK` branch and flash the firmware. The changes have **not** been compiled or tested on the physical board yet.
+2. Open Serial Monitor at the baud rate used by the firmware and reboot Node. Copy the line beginning `[API] Local control key:`. The random key is stored in Node's Preferences and is not committed to this repository.
+3. Put your iPhone/laptop and Node on the same Wi-Fi network. Find Node's station IP in Serial Monitor or your router's device list.
+4. Open [Node Control](https://node-control.vercel.app/), enter Node's local IP, and use **Open direct local control**. Enter the control key on the local page and tap **Connect**.
+5. For direct local control on the same Wi-Fi, the page is `http://NODE-IP/control`. For the Node setup hotspot, join `NODE-SETUP-…` (password `node-setup`) and open `http://192.168.4.1/control`.
+6. The Vercel dashboard can also attempt its live API test. If the browser blocks HTTPS-to-local-HTTP requests, use the direct local page; don't expose Node's port 80 to the public internet.
 
-The local API currently provides:
+## Local API
+
 - `GET /api/status`
 - `POST /api/command` with actions `page`, `focus_start`, `focus_stop`, `focus_reset`, `focus_duration`, and `personality`
-- A random device-local key in the `X-Node-Key` header and CORS preflight handling for browser access.
+- Auth uses a random device-local key in the `X-Node-Key` header.
+- The local control page uses same-origin requests to avoid CORS and HTTPS-to-HTTP fetch restrictions.
 
-## Browser/network caveat
+## Scope and caveats
 
-Vercel serves the dashboard over HTTPS, while the ESP32 local API uses HTTP. Some browsers—especially iPhone browsers—may block HTTPS pages from accessing local HTTP devices or require a local-network permission. CORS headers do not bypass browser mixed-content/private-network protections. If **Test** fails despite a correct IP and key, do not expose port 80 on your router or disable browser security. We'll need a local-page or authenticated relay approach for that browser.
-
-## Preserved firmware behavior
-
-The API was added to the existing web server and is intended to leave the OLED renderer, 30-second auto-cycle, Spotify, Discord, weather, Wi-Fi profile handling, and joystick code intact. Hardware behavior still needs a compile-and-flash test before this can be called finished.
+The API can switch OLED pages, control Focus, and send personality cues. It does **not** control Spotify playback directly; Spotify continues to be handled by Node's existing integration. The API was added to the existing web server and is intended to preserve the OLED renderer, 30-second auto-cycle, Spotify, Discord, weather, Wi-Fi profile handling, and joystick behavior. Compile, flash, and hardware tests are still required before calling the integration finished.
 
 Never commit the generated control key or other device credentials to GitHub.
