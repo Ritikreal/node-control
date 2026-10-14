@@ -127,12 +127,12 @@ async function command(action,extra={}){
  try{await api('/api/command',{action,...extra});return true}
  catch(e){setConnection(false);toast('Live command failed: '+e.message);return false}
 }
-function setTab(tab,send=true){
+function setTab(tab,send=true,notify=true){
  activeTab=tab;$('#currentTabText').textContent=tab;$('#stateCopy').textContent=labels[tab]||'Node is ready.';
  $('#oledCaption').textContent=tab==='Sleep'?'Z Z Z':tab==='Clock'?'NODE IS HERE':('NODE · '+tab).toUpperCase();
- $$('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(send&&live()&&connected)command('page',{page:tab}).then(ok=>{if(ok)toast('Node switched to '+tab)});
- else toast('Preview: switched to '+tab);
+ $('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(send&&live()&&connected)command('page',{page:tab}).then(ok=>{if(ok)toast('Node switched to '+tab);else if(lastStatus&&lastStatus.page)setTab(lastStatus.page,false,false)});
+ else if(notify)toast('Preview: switched to '+tab);
 }
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 $$('[data-tab-action]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tabAction)));
@@ -199,7 +199,7 @@ $('#nodeKey').addEventListener('change',()=>localStorage.setItem('nodeKey',key()
 $('[data-mood]').forEach(b=>b.onclick=async()=>{mood=b.dataset.mood;$('[data-mood]').forEach(x=>x.classList.toggle('selected',x===b));if(live()&&connected){const ok=await command('personality',{mood});if(ok)toast('Node personality saved: '+mood)}else toast('Preview personality: '+mood+' · connect Node to save it')});
 $('#quietToggle').onclick=async()=>{const next=!quietMode;if(live()&&connected){const ok=await command('quiet_mode',{enabled:next});if(!ok)return;quietMode=next;toast(quietMode?'Quiet mode enabled on Node':'Quiet mode disabled on Node')}else{toast('Connect to Node to change quiet mode');return}$('#quietToggle').classList.toggle('on',quietMode);$('#quietToggle').setAttribute('aria-pressed',String(quietMode))};
 $('#animationIntensity').onchange=async()=>{const level=Number($('#animationIntensity').value);if(!live()||!connected){toast('Connect to Node to change animation intensity');return}const ok=await command('animation_intensity',{level});if(ok)toast(['Subtle','Balanced','Lively'][level]+' animation intensity saved')};
-$('[data-routine]').forEach(b=>b.onclick=async()=>{const routine=b.dataset.routine;if(live()&&connected){const ok=await command('routine',{routine});if(ok){toast(routine+' routine activated');if(routine==='Night'){$('#deskMode').classList.remove('primary');$('#standbyMode').classList.add('primary')}else{$('#deskMode').classList.add('primary');$('#standbyMode').classList.remove('primary')}if(routine==='Study')setTab('Focus',false);if(routine==='Chill')setTab('Clock',false);if(routine==='Gaming')setTab('Discord',false)}}else toast('Connect to Node to activate the '+routine+' routine')});
+$('[data-routine]').forEach(b=>b.onclick=async()=>{const routine=b.dataset.routine;if(live()&&connected){const ok=await command('routine',{routine});if(ok){toast(routine+' routine activated');if(routine==='Night'){$('#deskMode').classList.remove('primary');$('#standbyMode').classList.add('primary')}else{$('#deskMode').classList.add('primary');$('#standbyMode').classList.remove('primary')}if(routine==='Study')setTab('Focus',false,false);if(routine==='Chill')setTab('Clock',false,false);if(routine==='Gaming')setTab('Discord',false,false)}}else toast('Connect to Node to activate the '+routine+' routine')});
 $('#sendMessage').onclick=async()=>{const message=$('#nodeMessage').value.trim();if(!message){toast('Write a short message first');return}if(message.length>72){toast('Keep the message under 72 characters');return}if(!live()||!connected){toast('Connect to Node before sending a message');return}const ok=await command('message',{message});if(ok){toast('Message sent to Node');$('#nodeMessage').value=''}};
 $('#nickname').addEventListener('change',()=>{localStorage.setItem('nodeNickname',$('#nickname').value);toast('Nickname saved in this browser')});
 $('#nickname').value=localStorage.getItem('nodeNickname')||'';
