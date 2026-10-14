@@ -50,7 +50,7 @@ async function api(path,payload){
  return await res.json()
 }
 async function command(action,extra={}){
- if(!connected)return false;
+ if(!live()||!connected)return false;
  try{await api('/api/command',{action,...extra});return true}
  catch(e){setConnection(false);toast('Live command failed: '+e.message);return false}
 }
@@ -97,7 +97,7 @@ async function testConnection(){
  if(!address()){toast('Enter Node’s local IP first');return}
  localStorage.setItem('nodeAddress',address());localStorage.setItem('nodeKey',key());
  toast('Checking Node…');
- try{const d=await api('/api/status');applyStatus(d);toast('Connected to Node. Live status received.')}
+ try{const d=await api('/api/status');applyStatus(d);$('#liveToggle').classList.add('on');$('#liveToggle').setAttribute('aria-pressed','true');$('#modeTag').textContent='Live API';toast('Connected to Node. Live controls enabled.')}
  catch(e){setConnection(false);toast('Connection failed: '+e.message+'. Check IP/key and browser local-network permission.')}
 }
 $('#testConnection').onclick=testConnection;
