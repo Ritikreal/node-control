@@ -29,6 +29,6 @@ The firmware integration is in `Ritikreal/Desk-buddy-`, branch `RITIK`, file `ar
 
 ## Scope and caveats
 
-The API can switch OLED pages, control Focus, and send personality cues. It does **not** control Spotify playback directly; Spotify continues to be handled by Node's existing integration. The API was added to the existing web server and is intended to preserve the OLED renderer, 30-second auto-cycle, Spotify, Discord, weather, Wi-Fi profile handling, and joystick behavior. Compile, flash, and hardware tests are still required before calling the integration finished.
+The API can switch OLED pages, switch between Desk and Standby without opening setup, change Standby animation style (Coding/Gaming/Studying/Wandering), control Focus, send eight personality cues (Chill/Playful/Focused/Hype/Cozy/Curious/Sleepy/Minimal), and enable/exit the setup Wi-Fi access point remotely for recovery. It does **not** control Spotify playback directly; Spotify continues to be handled by Node's existing integration. The API was added to the existing web server and is intended to preserve the OLED renderer, 30-second auto-cycle, Spotify, Discord, weather, Wi-Fi profile handling, and joystick behavior. Compile, flash, and hardware tests are still required before calling the integration finished.
 
 Never commit the generated control key or other device credentials to GitHub.
