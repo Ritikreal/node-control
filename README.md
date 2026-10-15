@@ -29,7 +29,7 @@ The setup and recovery controls remain available over the local network for Wi-F
 ## Local API
 
 - `GET /api/status`
-- `POST /api/command` supports page, mode, standby style, setup enter/exit, Focus/countdown controls, personality, manual Quiet Mode, scheduled quiet hours (`quiet_hours`), animation intensity, short messages, Study/Chill/Gaming/Night routines, and task actions (`task_add`, `task_complete`, `task_reopen`, `task_delete`).
+- `POST /api/command` supports page, mode, standby style, setup enter/exit, Focus/countdown controls, personality, manual Quiet Mode, scheduled quiet hours (`quiet_hours`), one daily routine schedule (`routine_schedule`), animation intensity, short messages, Study/Chill/Gaming/Night routines, and task actions (`task_add`, `task_complete`, `task_reopen`, `task_delete`).
 - Personality presets include Chill, Playful, Focused, Hype, Cozy, Curious, Sleepy, Minimal, Gremlin, Butler, Gamer, Tsundere, and Silent. The preset and ambient-dialogue interval persist in device Preferences.
 - Quiet Mode suppresses ambient banter but still permits explicit messages. Animation intensity levels are Subtle, Balanced, and Lively.
 - The message action accepts 1–72 characters. Routines: Study opens Focus and starts it if idle; Chill returns to Clock; Gaming opens Discord; Night selects Standby / Deep Space.
@@ -48,3 +48,5 @@ The staged firmware and website plan is tracked in [NODE_2.0_ROADMAP.md](https:/
 The API can switch OLED pages, switch between Desk and Standby without opening setup, change Standby animation style (Coding/Gaming/Studying/Wandering), control Focus, send eight personality cues (Chill/Playful/Focused/Hype/Cozy/Curious/Sleepy/Minimal), and enable/exit the setup Wi-Fi access point remotely for recovery. It does **not** control Spotify playback directly; Spotify continues to be handled by Node's existing integration. The API was added to the existing web server and is intended to preserve the OLED renderer, 30-second auto-cycle, Spotify, Discord, weather, Wi-Fi profile handling, and joystick behavior. Compile, flash, and hardware tests are still required before calling the integration finished.
 
 Never commit the generated control key or other device credentials to GitHub.
+
+- The daily routine scheduler supports one persisted local-time trigger for Study, Chill, Gaming or Night and uses Node's synced clock. It runs once per day and can be changed or disabled from either controller.
