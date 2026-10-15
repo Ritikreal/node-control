@@ -55,5 +55,8 @@ jobs:
           const refs = [...js.matchAll(/\$\('#([^']+)'\)/g)].map(m => m[1]);
           const missing = [...new Set(refs.filter(id => !idSet.has(id)))];
           if (missing.length) throw new Error(`Selectors reference missing IDs: ${missing.join(', ')}`);
+          for (const required of ['Tasks &amp; reminders', 'id="taskTitle"', 'id="taskReminder"', "command('task_add'", "command(task.done?'task_reopen':'task_complete'", "command('task_delete'"]) {
+            if (!html.includes(required) && !js.includes(required)) throw new Error('Missing task control: ' + required);
+          }
           console.log(`Dashboard checks passed: JS syntax, ${ids.length} IDs, ${refs.length} ID references.`);
           NODE
