@@ -20,6 +20,19 @@ The firmware integration is in `Ritikreal/Desk-buddy-`, branch `RITIK`, file `ar
 5. For direct local control on the same Wi-Fi, the page is `http://NODE-IP/control`. For the Node setup hotspot, join `NODE-SETUP-…` (password `node-setup`) and open `http://192.168.4.1/control`.
 6. The Vercel dashboard can also attempt its live API test. If the browser blocks HTTPS-to-local-HTTP requests, use the direct local page; don't expose Node's port 80 to the public internet.
 
+## Update Node firmware over Wi-Fi
+
+Once Node is already running an OTA-capable firmware build, you can install later application updates from your phone without a USB cable:
+
+1. Open the [Node firmware GitHub Actions workflow](https://github.com/Ritikreal/Desk-buddy-/actions/workflows/node-firmware-compile.yml?query=branch%3ARITIK), open a successful run for the desired commit, and download its `node-firmware-<commit>` artifact.
+2. Extract the artifact ZIP and select only `NanShatta.ino.bin`.
+3. Keep your phone and Node on the same Wi-Fi. Open the hosted dashboard, enter Node's local address and control key, then use **Wi-Fi firmware update** to choose the `.bin` and start the upload.
+4. Keep Node powered during upload. Wait for the success message and reboot, then test the connection again.
+
+The hosted HTTPS page may be blocked by browser security when contacting a local HTTP device. If so, open `http://<Node-IP>/control` directly on the same Wi-Fi and use the embedded **Firmware update** control. For recovery through the setup hotspot, use `http://192.168.4.1/control` after joining `NODE-SETUP-…` (password `node-setup`).
+
+Only upload the compiled application `.bin` file—not a ZIP, merged image, bootloader, partition table, ELF or filesystem image. The first OTA-capable firmware still needs to be installed over USB if the currently flashed firmware does not have the OTA endpoint. Keep USB recovery available for the first OTA test; automatic boot rollback has not been proven on the physical device.
+
 ## Local API
 
 - `GET /api/status`
