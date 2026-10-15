@@ -40,6 +40,10 @@ jobs:
           if (js.includes("d.events") && (!html.includes('id="eventLog"') || !html.includes('id="eventLogState"'))) throw new Error('Event log renderer needs visible event-list targets');
           if (js.includes("d.discordPresenceInferred") && !html.includes('id="stripDiscord"')) throw new Error('Discord status strip target is missing');
           if (!js.includes("msg.textContent=String(ev.message||'Event')")) throw new Error('Event messages must be rendered as text, not HTML');
+          const countdownIds = ['countdownStart','countdownPause','countdownResume','countdownReset','countdownTime','countdownMinutes','countdownState'];
+          const missingCountdown = countdownIds.filter(id => !html.includes('id="' + id + '"'));
+          if (missingCountdown.length) throw new Error('Countdown controls missing: ' + missingCountdown.join(', '));
+          for (const action of ['countdown_start','countdown_pause','countdown_resume','countdown_reset']) if (!js.includes(action)) throw new Error('Countdown action handler missing: ' + action);
           const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
           if (duplicates.length) throw new Error(`Duplicate HTML IDs: ${[...new Set(duplicates)].join(', ')}`);
