@@ -58,5 +58,8 @@ jobs:
           for (const required of ['Tasks &amp; reminders', 'id="taskTitle"', 'id="taskReminder"', "command('task_add'", "command(task.done?'task_reopen':'task_complete'", "command('task_delete'"]) {
             if (!html.includes(required) && !js.includes(required)) throw new Error('Missing task control: ' + required);
           }
+          for (const required of ['id="faceLab"', 'id="facePreview"', 'id="faceIntensity"', 'data-face-preview', 'Preview entrance transition']) {
+            if (!html.includes(required)) throw new Error('Missing face/animation lab control: ' + required);
+          }
           console.log(`Dashboard checks passed: JS syntax, ${ids.length} IDs, ${refs.length} ID references.`);
           NODE
