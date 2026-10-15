@@ -30,18 +30,18 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
           const html = readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
           if (scripts.length !== 1) throw new Error(`Expected one dashboard script, found ${scripts.length}`);
           const js = scripts[0][1];
           new Function(js);
-          const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]);
+          const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
           if (duplicates.length) throw new Error(`Duplicate HTML IDs: ${[...new Set(duplicates)].join(', ')}`);
           const idSet = new Set(ids);
-          const refs = [...js.matchAll(/\\$\\('#([^']+)'\\)/g)].map(m => m[1]);
+          const refs = [...js.matchAll(/\$\('#([^']+)'\)/g)].map(m => m[1]);
           const missing = [...new Set(refs.filter(id => !idSet.has(id)))];
           if (missing.length) throw new Error(`Selectors reference missing IDs: ${missing.join(', ')}`);
-          const badIteration = [...js.matchAll(/(?<!\\$)\\$\\((['"])[^)]*\\1\\)\\.(?:forEach|map|filter|reduce|some|every|find)\\s*\\(/g)];
+          const badIteration = [...js.matchAll(/(?<!\$)\$\((['"])[^)]*\1\)\.(?:forEach|map|filter|reduce|some|every|find)\s*\(/g)];
           if (badIteration.length) throw new Error(`querySelector() used like querySelectorAll(): ${badIteration.map(m => m[0]).join('; ')}`);
           console.log(`Dashboard checks passed: JS syntax, ${ids.length} unique IDs, ${refs.length} ID references, selector iteration.`);
           NODE
