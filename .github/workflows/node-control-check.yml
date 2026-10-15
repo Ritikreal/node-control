@@ -61,5 +61,8 @@ jobs:
           for (const required of ['id="faceLab"', 'id="facePreview"', 'id="faceIntensity"', 'data-face-preview', 'Preview entrance transition']) {
             if (!html.includes(required)) throw new Error('Missing face/animation lab control: ' + required);
           }
+          for (const required of ['id="quietHoursCard"', 'id="quietHoursEnabled"', 'id="quietHoursStart"', 'id="quietHoursEnd"', "command('quiet_hours'", 'id="faceLab"']) {
+            if (!html.includes(required) && !js.includes(required)) throw new Error('Missing quiet-hours/animation lab control: ' + required);
+          }
           console.log(`Dashboard checks passed: JS syntax, ${ids.length} IDs, ${refs.length} ID references.`);
           NODE
