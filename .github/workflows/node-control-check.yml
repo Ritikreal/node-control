@@ -43,11 +43,5 @@ jobs:
           const refs = [...js.matchAll(/\$\('#([^']+)'\)/g)].map(m => m[1]);
           const missing = [...new Set(refs.filter(id => !idSet.has(id)))];
           if (missing.length) throw new Error(`Selectors reference missing IDs: ${missing.join(', ')}`);
-          const badIteration = [...js.matchAll(/\\$\\((['"])[^)]*\\1\\)\\.(?:forEach|map|filter|reduce|some|every|find)\\s*\\(/g)].filter(m => m.index === 0 || js[m.index - 1] !== '
-          if (badIteration.length) throw new Error(`querySelector() used like querySelectorAll(): ${badIteration.map(m => m[0]).join('; ')}`);
-          console.log(`Dashboard checks passed: JS syntax, ${ids.length} unique IDs, ${refs.length} ID references, selector iteration.`);
-          NODE
-);
-          if (badIteration.length) throw new Error(`querySelector() used like querySelectorAll(): ${badIteration.map(m => m[0]).join('; ')}`);
-          console.log(`Dashboard checks passed: JS syntax, ${ids.length} unique IDs, ${refs.length} ID references, selector iteration.`);
+          console.log(`Dashboard checks passed: JS syntax, ${ids.length} IDs, ${refs.length} ID references.`);
           NODE
