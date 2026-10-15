@@ -13,7 +13,7 @@ A mobile-first, AMOLED-style dashboard for the Node ESP32 desk companion.
 
 The firmware integration is in `Ritikreal/Desk-buddy-`, branch `RITIK`, file `arduino/NanShatta/NanShatta.ino`.
 
-1. Fetch/pull the latest `RITIK` branch and flash the firmware. The changes have **not** been compiled or tested on the physical board yet.
+1. Fetch/pull the latest `RITIK` branch. GitHub Actions has compiled the recent firmware changes for the ESP32-S3 target, but the latest source still needs to be flashed and tested on the physical board.
 2. Open Serial Monitor at the baud rate used by the firmware and reboot Node. Copy the line beginning `[API] Local control key:`. The random key is stored in Node's Preferences and is not committed to this repository.
 3. Put your iPhone/laptop and Node on the same Wi-Fi network. Find Node's station IP in Serial Monitor or your router's device list.
 4. Open [Node Control](https://node-control.vercel.app/), enter Node's local IP, and use **Open direct local control**. Enter the control key on the local page and tap **Connect**.
@@ -33,7 +33,7 @@ The firmware integration is in `Ritikreal/Desk-buddy-`, branch `RITIK`, file `ar
 
 ## Roadmap
 
-The staged firmware and website plan is tracked in [NODE_2.0_ROADMAP.md](https://github.com/Ritikreal/Desk-buddy-/blob/RITIK/NODE_2.0_ROADMAP.md). Current commits have not been compiled/flashed or verified on the physical board yet.
+The staged firmware and website plan is tracked in [NODE_2.0_ROADMAP.md](https://github.com/Ritikreal/Desk-buddy-/blob/RITIK/NODE_2.0_ROADMAP.md). Recent firmware commits have passed CI compilation; the firmware has not been flashed or verified on the physical board yet.
 
 ## Scope and caveats
 
