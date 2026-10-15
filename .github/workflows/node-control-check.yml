@@ -36,6 +36,7 @@ jobs:
           new Function(js);
           if (js.includes(String.fromCharCode(36,36,36) + "(")) throw new Error('Accidental triple-dollar selector call would stop dashboard initialization');
           if (js.includes('d.discordPresenceInferred') && !html.includes('id="deviceHealth"')) throw new Error('Discord diagnostics need a visible device-health target');
+          if (js.includes('d.focusLifetimeSessions') && !html.includes('id="focusStats"')) throw new Error('Focus statistics need a visible dashboard target');
           const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
           if (duplicates.length) throw new Error(`Duplicate HTML IDs: ${[...new Set(duplicates)].join(', ')}`);
