@@ -34,6 +34,8 @@ jobs:
           if (scripts.length !== 1) throw new Error(`Expected one dashboard script, found ${scripts.length}`);
           const js = scripts[0][1];
           new Function(js);
+          if (/\\$\\$\\$+\\s*\\(/.test(js)) throw new Error('Accidental triple-dollar selector call would stop dashboard initialization');
+          if (js.includes('d.discordPresenceInferred') && !html.includes('id="deviceHealth"')) throw new Error('Discord diagnostics need a visible device-health target');
           const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
           if (duplicates.length) throw new Error(`Duplicate HTML IDs: ${[...new Set(duplicates)].join(', ')}`);
