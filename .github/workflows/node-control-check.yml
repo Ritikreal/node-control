@@ -12,6 +12,10 @@ on:
       - '.github/workflows/node-control-check.yml'
   workflow_dispatch:
 
+concurrency:
+  group: node-control-check-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
