@@ -29,12 +29,13 @@ The setup and recovery controls remain available over the local network for Wi-F
 ## Local API
 
 - `GET /api/status`
-- `POST /api/command` supports page, mode, standby style, setup enter/exit, Focus/countdown controls, personality, quiet mode, animation intensity, short messages, Study/Chill/Gaming/Night routines, and task actions (`task_add`, `task_complete`, `task_reopen`, `task_delete`).
+- `POST /api/command` supports page, mode, standby style, setup enter/exit, Focus/countdown controls, personality, manual Quiet Mode, scheduled quiet hours (`quiet_hours`), animation intensity, short messages, Study/Chill/Gaming/Night routines, and task actions (`task_add`, `task_complete`, `task_reopen`, `task_delete`).
 - Personality presets include Chill, Playful, Focused, Hype, Cozy, Curious, Sleepy, Minimal, Gremlin, Butler, Gamer, Tsundere, and Silent. The preset and ambient-dialogue interval persist in device Preferences.
 - Quiet Mode suppresses ambient banter but still permits explicit messages. Animation intensity levels are Subtle, Balanced, and Lively.
 - The message action accepts 1–72 characters. Routines: Study opens Focus and starts it if idle; Chill returns to Clock; Gaming opens Discord; Night selects Standby / Deep Space.
 - Live status also reports personality, quiet mode, animation intensity, uptime, free heap, chip model, and Wi-Fi RSSI.
 - The task queue holds up to five device-persisted tasks (48-character titles). Add a reminder offset in minutes; timed reminders require Node's NTP clock to be synced, and Quiet Mode defers OLED alerts. `GET /api/status` returns the task list.
+- Scheduled quiet hours persist start/end times and use Node's synced local clock. They suppress ambient/page/weather/countdown dialogue and defer reminders, while explicit commands remain available. The Face & Animation Lab is a website-only preview and does not change the live OLED.
 - Auth uses a random device-local key in the `X-Node-Key` header.
 - The local control page uses same-origin requests to avoid CORS and HTTPS-to-HTTP fetch restrictions.
 
