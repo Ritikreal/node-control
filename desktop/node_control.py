@@ -21,7 +21,10 @@ APP_API = "https://api.github.com/repos/Ritikreal/node-control"
 BUILD = 0  # CI replaces this with the release run number.
 
 def github_read(url, token, accept="application/vnd.github+json", limit=2000000):
-    request = Request(url, headers={"User-Agent": "Node-Control", "Authorization": "Bearer " + token, "Accept": accept})
+    headers = {"User-Agent": "Node-Control", "Accept": accept}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    request = Request(url, headers=headers)
     with urlopen(request, timeout=30) as response:
         data = response.read(limit + 1)
     if len(data) > limit:
@@ -53,9 +56,7 @@ def stage_update(token, assets):
 
 
 def latest_commit(token):
-    request = Request(API + "/commits/RITIK", headers={"User-Agent": "Node-Control", "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json"})
-    with urlopen(request, timeout=15) as response:
-        data = json.load(response)
+    data = json.loads(github_read(API + "/commits/RITIK", token))
     return data["sha"][:7], data["commit"]["message"].splitlines()[0]
 
 def cli(*args):
@@ -135,14 +136,9 @@ class App:
         ct.CTkLabel(sidebar, text=f"PREVIEW {BUILD:03d}", text_color="#81928d").pack(side="bottom", pady=24)
         show("Overview")
         self.show_page = show
-        if self.app_token:
-            root.after(1500, self.app_updates)
+        root.after(1500, self.app_updates)
 
     def app_updates(self):
-        if not self.app_token:
-            self.app_token = simpledialog.askstring("App updates", "Read-only GitHub token with access to node-control:", show="*", parent=self.root) or ""
-        if not self.app_token:
-            return
         def check():
             update = find_update(self.app_token)
             if update:
@@ -219,11 +215,6 @@ try {
         return "Select the confirmed Node USB port." if ports else "No serial ports found."
 
     def connect_github(self):
-        if not self.token:
-            token = simpledialog.askstring("GitHub connection", "Enter a read-only GitHub token with access to Desk-buddy-:", show="*", parent=self.root)
-            if not token:
-                return
-            self.token = token.strip()
         self.run(self.check)
 
     def check(self):
@@ -232,7 +223,7 @@ try {
         except HTTPError as exc:
             if exc.code in (401, 403, 404):
                 self.token = ""
-                return "GitHub access denied. Check token permissions and repository access, then reconnect."
+                return "GitHub access denied or rate limited. Check repository visibility and retry later."
             raise
         return "Latest RITIK commit: " + sha + " — " + message
 
