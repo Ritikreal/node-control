@@ -5,12 +5,14 @@ import threading
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from tkinter import simpledialog
 
 REPO = "Ritikreal/Desk-buddy-"
 API = "https://api.github.com/repos/" + REPO
 
-def latest_commit():
-    request = Request(API + "/commits/RITIK", headers={"User-Agent": "Node-Control"})
+def latest_commit(token):
+    request = Request(API + "/commits/RITIK", headers={"User-Agent": "Node-Control", "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json"})
     with urlopen(request, timeout=15) as response:
         data = json.load(response)
     return data["sha"][:7], data["commit"]["message"].splitlines()[0]
@@ -23,20 +25,31 @@ class App:
     def __init__(self, root):
         self.root = root
         root.title("Node Control | USB Update Manager")
-        root.geometry("560x340")
+        root.geometry("900x580")
+        root.minsize(640, 480)
+        root.configure(bg="#090d10")
+        style = ttk.Style(root)
+        style.theme_use("clam")
+        style.configure(".", background="#11191d", foreground="#edf5f2", font=("Segoe UI", 11))
+        style.configure("TButton", background="#24332f", foreground="#d2ff72", padding=12, borderwidth=0)
+        style.map("TButton", background=[("active", "#35483d"), ("disabled", "#182023")])
+        style.configure("TCombobox", fieldbackground="#182428", foreground="#edf5f2", padding=8)
+        style.map("TCombobox", fieldbackground=[("readonly", "#182428")], foreground=[("readonly", "#edf5f2")])
+        self.token = ""
         self.status = tk.StringVar(value="Connect Node using USB.")
         self.port = tk.StringVar()
         self.sketch = tk.StringVar()
-        frame = ttk.Frame(root, padding=20)
+        frame = ttk.Frame(root, padding=32)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="NODE CONTROL", font=("Segoe UI", 20, "bold")).pack(anchor="w")
+        ttk.Label(frame, text="NODE CONTROL", font=("Segoe UI", 28, "bold"), foreground="#d2ff72").pack(anchor="w")
         ttk.Label(frame, textvariable=self.status, wraplength=500).pack(anchor="w", pady=12)
+        ttk.Label(frame, text="DEVICE MANAGEMENT  /  USB", foreground="#91a7a0").pack(anchor="w", pady=(16, 8))
         self.ports = ttk.Combobox(frame, textvariable=self.port, state="readonly")
         self.ports.pack(fill="x")
         self.buttons = []
         for label, action in [
             ("Detect USB ports", lambda: self.run(self.detect)),
-            ("Check GitHub RITIK", lambda: self.run(self.check)),
+            ("Connect GitHub / check firmware", self.connect_github),
             ("Select local DeskBuddy sketch", self.select),
             ("Compile and install over USB", self.install),
         ]:
@@ -69,8 +82,22 @@ class App:
         self.root.after(0, lambda: self.ports.configure(values=ports))
         return "Select the confirmed Node USB port." if ports else "No serial ports found."
 
+    def connect_github(self):
+        if not self.token:
+            token = simpledialog.askstring("GitHub connection", "Enter a read-only GitHub token with access to Desk-buddy-:", show="*", parent=self.root)
+            if not token:
+                return
+            self.token = token.strip()
+        self.run(self.check)
+
     def check(self):
-        sha, message = latest_commit()
+        try:
+            sha, message = latest_commit(self.token)
+        except HTTPError as exc:
+            if exc.code in (401, 403, 404):
+                self.token = ""
+                return "GitHub access denied. Check token permissions and repository access, then reconnect."
+            raise
         return "Latest RITIK commit: " + sha + " — " + message
 
     def select(self):
