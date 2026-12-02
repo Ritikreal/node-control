@@ -88,18 +88,27 @@ class App:
         self.ports = ttk.Combobox(frame, textvariable=self.port, state="readonly")
         self.ports.pack(fill="x")
         ttk.Label(frame, text=f"PREVIEW BUILD {BUILD}", foreground="#91a7a0").pack(anchor="w")
+        self.progress = ttk.Progressbar(frame, mode="indeterminate")
+        self.progress.pack(fill="x", pady=(8, 14))
+        controls = ttk.Frame(frame)
+        controls.pack(fill="x")
+        controls.columnconfigure(0, weight=1)
+        controls.columnconfigure(1, weight=1)
         self.buttons = []
-        for label, action in [
+        for i, (label, action) in enumerate([
             ("Check Node Control app updates", self.app_updates),
             ("Detect USB ports", lambda: self.run(self.detect)),
             ("Connect GitHub / check firmware", self.connect_github),
             ("Select local DeskBuddy sketch", self.select),
             ("Compile and install over USB", self.install),
-        ]:
-            button = ttk.Button(frame, text=label, command=action)
-            button.pack(fill="x", pady=4)
+        ]):
+            button = ttk.Button(controls, text=label, command=action)
+            button.grid(row=i//2, column=i%2, sticky="ew", padx=4, pady=4)
             self.buttons.append(button)
 
+        ttk.Label(frame, text="ACTIVITY LOG", foreground="#91a7a0").pack(anchor="w", pady=(18, 6))
+        self.log = tk.Text(frame, height=8, bg="#090d10", fg="#b9d1c8", insertbackground="white", font=("Consolas", 10), relief="flat", wrap="word", state="disabled")
+        self.log.pack(fill="both", expand=True)
         if self.app_token:
             root.after(1500, self.app_updates)
 
@@ -147,10 +156,17 @@ try {
         subprocess.Popen(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", name, str(os.getpid()), sys.executable, str(staged)], creationflags=subprocess.CREATE_NO_WINDOW)
         self.root.destroy()
 
+    def append_log(self, line):
+        self.log.configure(state="normal")
+        self.log.insert("end", line + "\n")
+        self.log.see("end")
+        self.log.configure(state="disabled")
+
     def run(self, job):
         for button in self.buttons:
             button.configure(state="disabled")
         self.status.set("Working...")
+        self.progress.start(12)
         def worker():
             try:
                 result = job()
@@ -161,7 +177,9 @@ try {
         threading.Thread(target=worker, daemon=True).start()
 
     def finish(self, result):
+        self.progress.stop()
         self.status.set(result)
+        self.append_log(result)
         for button in self.buttons:
             button.configure(state="normal")
 
@@ -193,8 +211,14 @@ try {
     def select(self):
         path = filedialog.askdirectory(title="Select arduino/DeskBuddy")
         if path:
-            self.sketch.set(path)
-            self.status.set(path)
+            selected = Path(path)
+            if (selected / "arduino" / "DeskBuddy" / "DeskBuddy.ino").is_file():
+                selected = selected / "arduino" / "DeskBuddy"
+            if not (selected / "DeskBuddy.ino").is_file():
+                messagebox.showerror("Invalid sketch", "Select the Desk-buddy repository or arduino/DeskBuddy folder.")
+                return
+            self.sketch.set(str(selected))
+            self.status.set(str(selected))
 
     def install(self):
         port, sketch = self.port.get(), self.sketch.get()
@@ -206,8 +230,13 @@ try {
                 "? Confirm this is your PC GLYPH ESP32-S3."):
             return
         def update():
-            cli("compile", "--fqbn", "esp32:esp32:esp32s3", sketch)
-            cli("upload", "--fqbn", "esp32:esp32:esp32s3", "--port", port, sketch)
+            for stage, args in [("Compiling firmware", ["compile", "--fqbn", "esp32:esp32:esp32s3", "--build-property", "upload.maximum_size=3080192", "--verbose", sketch]), ("Uploading firmware", ["upload", "--fqbn", "esp32:esp32:esp32s3", "--port", port, "--verbose", sketch])]:
+                self.root.after(0, lambda s=stage: self.status.set(s + "..."))
+                with subprocess.Popen(["arduino-cli", *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", creationflags=subprocess.CREATE_NO_WINDOW) as process:
+                    for line in process.stdout:
+                        self.root.after(0, lambda s=line.rstrip(): self.append_log(s))
+                    if process.wait():
+                        raise RuntimeError(stage + " failed. See activity log.")
             return "USB upload completed. Check the OLED and serial output."
         self.run(update)
 
