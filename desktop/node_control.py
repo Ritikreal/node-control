@@ -114,7 +114,7 @@ class App:
         action(device, "Scan USB ports", lambda: self.run(self.detect))
         activity = card(dashboard, "Current activity", "Live operation status")
         ct.CTkLabel(activity, textvariable=self.status, wraplength=480, justify="left").pack(anchor="w", padx=22)
-        self.progress = ct.CTkProgressBar(activity, mode="indeterminate", progress_color="#d2ff72", fg_color="#293936", height=8)
+        self.progress = ct.CTkProgressBar(activity, mode="determinate", progress_color="#d2ff72", fg_color="#293936", height=8)
         self.progress.pack(fill="x", padx=22, pady=(12, 22))
         self.progress.set(0)
         firmware = page("Firmware", "Manage Desk Buddy software over USB.")
@@ -187,8 +187,8 @@ try {
     def run(self, job):
         for button in self.buttons:
             button.configure(state="disabled")
-        self.show_page("Overview")
         self.status.set("Working...")
+        self.progress.configure(mode="indeterminate")
         self.progress.start()
         def worker():
             try:
@@ -201,6 +201,7 @@ try {
 
     def finish(self, result):
         self.progress.stop()
+        self.progress.configure(mode="determinate")
         self.progress.set(0)
         self.status.set(result)
         self.append_log(result)
@@ -211,8 +212,12 @@ try {
         data = json.loads(cli("board", "list", "--format", "json"))
         ports = [p["port"]["address"] for p in data.get("detected_ports", [])
                  if p["port"].get("protocol") == "serial"]
-        self.root.after(0, lambda: self.ports.configure(values=ports))
-        return "Select the confirmed Node USB port." if ports else "No serial ports found."
+        def show_ports():
+            self.ports.configure(values=ports)
+            if self.port.get() not in ports:
+                self.port.set(ports[0] if len(ports) == 1 else "")
+        self.root.after(0, show_ports)
+        return "Serial port detected. Confirm it belongs to Node." if ports else "No serial ports found."
 
     def connect_github(self):
         self.run(self.check)
