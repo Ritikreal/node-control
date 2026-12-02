@@ -9,6 +9,7 @@ import re
 import subprocess
 import threading
 import tkinter as tk
+import customtkinter as ct
 from tkinter import ttk, messagebox, filedialog
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
@@ -64,70 +65,76 @@ def cli(*args):
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("Node Control | USB Update Manager")
-        root.geometry("900x580")
-        root.minsize(640, 480)
-        root.configure(bg="#090d10")
-        style = ttk.Style(root)
-        style.theme_use("clam")
-        style.configure(".", background="#11191d", foreground="#edf5f2", font=("Segoe UI", 11))
-        style.configure("TButton", background="#24332f", foreground="#d2ff72", padding=12, borderwidth=0)
-        style.map("TButton", background=[("active", "#35483d"), ("disabled", "#182023")])
-        style.configure("TCombobox", fieldbackground="#182428", foreground="#edf5f2", padding=8)
-        style.map("TCombobox", fieldbackground=[("readonly", "#182428")], foreground=[("readonly", "#edf5f2")])
+        root.title("Node Control")
+        root.geometry("1080x720")
+        root.minsize(860, 640)
         self.token = ""
         self.app_token = os.environ.get("NODE_CONTROL_TOKEN", "")
-        self.status = tk.StringVar(value="Connect Node using USB.")
+        self.status = tk.StringVar(value="Connect your Node to get started.")
         self.port = tk.StringVar()
         self.sketch = tk.StringVar()
-        root.geometry("1040x700")
-        root.minsize(800, 600)
-        style.configure("Card.TFrame", background="#182226")
-        style.configure("Card.TLabel", background="#182226")
-        style.configure("Horizontal.TProgressbar", troughcolor="#293936", background="#d2ff72", bordercolor="#293936", lightcolor="#d2ff72", darkcolor="#d2ff72")
-        frame = ttk.Frame(root, padding=24)
-        frame.pack(fill="both", expand=True)
-        header = ttk.Frame(frame)
-        header.pack(fill="x", pady=(0, 20))
-        ttk.Label(header, text="NODE / CONTROL", font=("Segoe UI", 25, "bold"), foreground="#d2ff72").pack(side="left")
-        ttk.Label(header, text=f"PREVIEW  {BUILD:03d}", foreground="#91a7a0").pack(side="right")
-        body = ttk.Frame(frame)
-        body.pack(fill="x")
-        body.columnconfigure(0, weight=1, uniform="cards")
-        body.columnconfigure(1, weight=1, uniform="cards")
         self.buttons = []
-        def card(row, col, title, subtitle):
-            panel = ttk.Frame(body, style="Card.TFrame", padding=16)
-            panel.grid(row=row, column=col, sticky="nsew", padx=5, pady=5)
-            ttk.Label(panel, text=title, style="Card.TLabel", font=("Segoe UI", 15, "bold")).pack(anchor="w")
-            ttk.Label(panel, text=subtitle, style="Card.TLabel", foreground="#91a7a0", wraplength=320).pack(anchor="w", pady=(4, 12))
-            return panel
-        def action(panel, label, callback):
-            button = ttk.Button(panel, text=label, command=callback)
-            button.pack(fill="x", pady=3)
+        root.grid_columnconfigure(1, weight=1)
+        root.grid_rowconfigure(0, weight=1)
+        sidebar = ct.CTkFrame(root, width=210, corner_radius=0, fg_color="#101619")
+        sidebar.grid(row=0, column=0, sticky="ns")
+        sidebar.grid_propagate(False)
+        ct.CTkLabel(sidebar, text="node.", font=("Segoe UI", 34, "bold"), text_color="#d2ff72").pack(anchor="w", padx=24, pady=(30, 0))
+        ct.CTkLabel(sidebar, text="CONTROL STUDIO", text_color="#81928d", font=("Segoe UI", 11)).pack(anchor="w", padx=24, pady=(0, 35))
+        main = ct.CTkFrame(root, fg_color="#0b1013", corner_radius=0)
+        main.grid(row=0, column=1, sticky="nsew")
+        self.pages = {}
+        def page(name, subtitle):
+            p = ct.CTkFrame(main, fg_color="transparent")
+            self.pages[name] = p
+            ct.CTkLabel(p, text=name, font=("Segoe UI", 30, "bold")).pack(anchor="w", pady=(0, 2))
+            ct.CTkLabel(p, text=subtitle, text_color="#91a7a0").pack(anchor="w", pady=(0, 24))
+            return p
+        def show(name):
+            for p in self.pages.values():
+                p.pack_forget()
+            self.pages[name].pack(fill="both", expand=True, padx=32, pady=28)
+            for key, button in nav.items():
+                button.configure(fg_color="#25352d" if key == name else "transparent")
+        def card(parent, title, subtitle):
+            p = ct.CTkFrame(parent, fg_color="#151e22", corner_radius=18, border_width=1, border_color="#263438")
+            p.pack(fill="x", pady=(0, 14))
+            ct.CTkLabel(p, text=title, font=("Segoe UI", 19, "bold")).pack(anchor="w", padx=22, pady=(18, 2))
+            ct.CTkLabel(p, text=subtitle, text_color="#91a7a0", wraplength=480, justify="left").pack(anchor="w", padx=22, pady=(0, 12))
+            return p
+        def action(parent, label, callback):
+            button = ct.CTkButton(parent, text=label, command=callback, height=38, corner_radius=9, fg_color="#d2ff72", hover_color="#b5e45e", text_color="#101910", font=("Segoe UI", 13, "bold"))
+            button.pack(anchor="w", padx=22, pady=(0, 12))
             self.buttons.append(button)
-        device = card(0, 0, "01  Device", "USB connection / ESP32-S3")
-        self.ports = ttk.Combobox(device, textvariable=self.port, state="readonly")
-        self.ports.pack(fill="x", pady=(0, 6))
+        dashboard = page("Overview", "Your desk companion, in one place.")
+        device = card(dashboard, "Your Node", "ESP32-S3  /  USB connection")
+        self.ports = ct.CTkComboBox(device, variable=self.port, values=[], state="readonly", width=230)
+        self.ports.pack(anchor="w", padx=22, pady=(0, 12))
         action(device, "Scan USB ports", lambda: self.run(self.detect))
-        firmware = card(0, 1, "02  Firmware", "Desk Buddy / RITIK channel")
-        action(firmware, "Check GitHub firmware", self.connect_github)
-        action(firmware, "Select local source", self.select)
-        action(firmware, "Compile and install", self.install)
-        updates = card(1, 0, "03  Application", "Node Control preview updates")
-        action(updates, "Check for app updates", self.app_updates)
-        activity = card(1, 1, "04  Activity", "Current operation")
-        ttk.Label(activity, textvariable=self.status, style="Card.TLabel", wraplength=320).pack(anchor="w")
-        self.progress = ttk.Progressbar(activity, mode="indeterminate")
-        self.progress.pack(fill="x", pady=(12, 0))
-        ttk.Label(frame, text="ACTIVITY LOG", foreground="#91a7a0").pack(anchor="w", pady=(18, 6))
-        logframe = ttk.Frame(frame)
-        logframe.pack(fill="both", expand=True)
-        self.log = tk.Text(logframe, height=8, bg="#090d10", fg="#b9d1c8", insertbackground="white", font=("Consolas", 10), relief="flat", wrap="word", state="disabled")
-        scrollbar = ttk.Scrollbar(logframe, command=self.log.yview)
-        self.log.configure(yscrollcommand=scrollbar.set)
-        scrollbar.pack(side="right", fill="y")
-        self.log.pack(side="left", fill="both", expand=True)
+        activity = card(dashboard, "Current activity", "Live operation status")
+        ct.CTkLabel(activity, textvariable=self.status, wraplength=480, justify="left").pack(anchor="w", padx=22)
+        self.progress = ct.CTkProgressBar(activity, mode="indeterminate", progress_color="#d2ff72", fg_color="#293936", height=8)
+        self.progress.pack(fill="x", padx=22, pady=(12, 22))
+        self.progress.set(0)
+        firmware = page("Firmware", "Manage Desk Buddy software over USB.")
+        panel = card(firmware, "RITIK channel", "Check the latest source, select your local project and install firmware.")
+        action(panel, "Check GitHub firmware", self.connect_github)
+        action(panel, "Select local source", self.select)
+        action(panel, "Compile and install", self.install)
+        updates = page("Updates", "Keep Node Control current.")
+        panel = card(updates, f"Preview build {BUILD:03d}", "Check for a newer Windows application release.")
+        action(panel, "Check for app updates", self.app_updates)
+        logs = page("Activity", "Live build and device diagnostics.")
+        self.log = ct.CTkTextbox(logs, fg_color="#080d10", text_color="#b9d1c8", font=("Consolas", 12), wrap="word", state="disabled", corner_radius=12)
+        self.log.pack(fill="both", expand=True)
+        nav = {}
+        for name in self.pages:
+            button = ct.CTkButton(sidebar, text=name, anchor="w", height=42, corner_radius=9, fg_color="transparent", hover_color="#25352d", text_color="#e0eae5", command=lambda n=name: show(n))
+            button.pack(fill="x", padx=14, pady=3)
+            nav[name] = button
+        ct.CTkLabel(sidebar, text=f"PREVIEW {BUILD:03d}", text_color="#81928d").pack(side="bottom", pady=24)
+        show("Overview")
+        self.show_page = show
         if self.app_token:
             root.after(1500, self.app_updates)
 
@@ -184,8 +191,9 @@ try {
     def run(self, job):
         for button in self.buttons:
             button.configure(state="disabled")
+        self.show_page("Overview")
         self.status.set("Working...")
-        self.progress.start(12)
+        self.progress.start()
         def worker():
             try:
                 result = job()
@@ -197,6 +205,7 @@ try {
 
     def finish(self, result):
         self.progress.stop()
+        self.progress.set(0)
         self.status.set(result)
         self.append_log(result)
         for button in self.buttons:
@@ -260,6 +269,7 @@ try {
         self.run(update)
 
 if __name__ == "__main__":
-    root = tk.Tk()
+    ct.set_appearance_mode("dark")
+    root = ct.CTk()
     App(root)
     root.mainloop()
