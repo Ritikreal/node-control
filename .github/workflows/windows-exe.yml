@@ -5,7 +5,7 @@ on:
     paths: ['desktop/**', '.github/workflows/windows-exe.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install packager
-        run: python -m pip install pyinstaller==6.22.3
+        run: python -m pip install pyinstaller==6.11.1
       - name: Check source
         run: python -m py_compile desktop/node_control.py
       - name: Build Windows GUI
@@ -40,3 +40,11 @@ jobs:
             dist/NodeControl.sha256
           if-no-files-found: error
           retention-days: 30
+      - name: Publish Windows preview release
+        if: github.ref == 'refs/heads/feat/usb-updates'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "preview-${{ github.run_number }}-${{ github.run_attempt }}" dist/NodeControl.exe dist/NodeControl.sha256 --target "${{ github.sha }}" --title "Node Control Preview ${{ github.run_number }}" --notes "Unsigned Windows development preview. Arduino CLI is required for firmware flashing." --prerelease
+          if ($LASTEXITCODE -ne 0) { throw "Release publishing failed" }
